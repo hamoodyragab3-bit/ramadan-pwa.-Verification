@@ -1,0 +1,25 @@
+{
+  "name": "RAMADAN - المواظبة على الطاعة",
+  "short_name": "RAMADAN",
+  "description": "متابعة يومية للصلوات وورد القرآن والأذكار",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef4f0",
+  "theme_color": "#0b4632",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
