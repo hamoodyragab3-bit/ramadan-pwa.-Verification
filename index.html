@@ -1,9 +1,11 @@
+```html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="google-site-verification" content="7OH2B5bloTjYjT4KbxbX9-ovZ3c7XvijlaZW_UV_vGU" />
+  <meta name="description" content="تطبيق المواظبة على الطاعة: متابعة الصلوات، ورد القرآن اليومي، أذكار الصباح والمساء وأذكار ما بعد الصلاة، مواقيت الصلاة لدمياط، والعد التنازلي لرمضان.">
   <title>RAMADAN — المواظبة على الطاعة</title>
   <meta name="theme-color" content="#0b4632">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,9 +35,11 @@
       color: var(--txt);
       font-family: 'Cairo', Arial, sans-serif;
       line-height: 1.55;
+      overflow-x: hidden;
     }
     .shell {
       max-width: 560px;
+      width: 100%;
       margin: auto;
       background: #fff;
       border-radius: 24px;
@@ -49,7 +53,13 @@
       text-align: center;
       padding: 18px;
     }
-    .top { display: flex; justify-content: flex-end; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .admin-btn {
       background: rgba(255, 255, 255, .14);
       border: 1px solid rgba(235, 208, 131, .5);
@@ -78,16 +88,35 @@
       font-weight: 700;
       font-size: 13px;
     }
-    main, .admin { padding: 16px; }
-    .label {
-      display: flex;
-      justify-content: space-between;
+    main, .admin, .auth-screen { padding: 16px; }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
-      font-weight: 800;
-      font-size: 14px;
-      margin: 12px 0 7px;
+      margin-bottom: 14px;
     }
-    .hint { font-size: 11px; color: var(--mut); font-weight: 600; }
+    .auth-tab {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #f8fbf9;
+      font: 700 14px 'Cairo', sans-serif;
+      color: var(--mut);
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--green);
+    }
     .name, .filter {
       width: 100%;
       padding: 11px 13px;
@@ -97,6 +126,52 @@
       font: 600 14px 'Cairo', sans-serif;
     }
     .name:focus, .filter:focus { outline: none; border-color: var(--mid); background: #fff; }
+    .user-banner {
+      background: var(--pale);
+      border: 1.5px solid #bfe6d3;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badges-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .badge-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #fffdf6;
+      border: 1px solid var(--gold);
+      color: #6d5318;
+    }
+    .streak-pill {
+      background: #fff3e0;
+      color: #b45309;
+      border: 1px solid #f59e0b;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .label {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 14px;
+      margin: 12px 0 7px;
+      flex-wrap: wrap;
+    }
+    .hint { font-size: 11px; color: var(--mut); font-weight: 600; }
     .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
     @media (min-width: 480px) { .grid { grid-template-columns: repeat(3, 1fr); } }
     .card, .wird {
@@ -108,7 +183,9 @@
       font: 700 13px 'Cairo', sans-serif;
       cursor: pointer;
       color: var(--txt);
+      transition: transform .12s ease, background .15s ease;
     }
+    .card:active, .wird:active { transform: scale(0.99); }
     .card.done, .wird.done { border-color: #79cfa8; background: var(--pale); }
     .check {
       display: inline-grid;
@@ -144,7 +221,9 @@
       align-items: center;
       justify-content: space-between;
       padding: 12px;
+      gap: 8px;
     }
+    .wird:disabled { opacity: 0.65; cursor: not-allowed; }
     .summary {
       margin: 14px 0;
       background: #fffdf6;
@@ -178,7 +257,7 @@
       cursor: pointer;
     }
     .submit:disabled { opacity: .55; cursor: not-allowed; }
-    .submit small { display: block; color: #f4d98e; font-size: 11px; }
+    .submit small { display: block; color: #f4d98e; font-size: 11px; font-weight: 600; }
     .rules {
       margin: 13px 0;
       padding: 10px;
@@ -193,7 +272,7 @@
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 9px; text-align: right; border-bottom: 1px solid #edf2ef; white-space: nowrap; }
     th { background: var(--pale); color: var(--green); }
-    .admin { display: none; }
+    .admin, .app-hidden { display: none; }
     .admin.active { display: block; }
     .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 12px 0; }
     .stat { background: #f8fbf9; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
@@ -205,9 +284,10 @@
       padding: 6px 10px;
       border-radius: 9px;
       cursor: pointer;
+      color: var(--txt);
     }
-    .primary { background: var(--green); color: #fff; }
-    .danger { color: var(--red); background: #fff6f5; }
+    .primary { background: var(--green); color: #fff; border-color: var(--green); }
+    .danger { color: var(--red); background: #fff6f5; border-color: #efc4c0; }
     .modal {
       position: fixed;
       inset: 0;
@@ -221,7 +301,7 @@
     .modal.open { display: flex; }
     .mcard {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
       background: #fff;
       border-radius: 18px;
       padding: 18px;
@@ -229,11 +309,22 @@
       overflow: auto;
     }
     .mcard h3 { margin: 0 0 10px; color: var(--green); }
-    .mfoot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
-    .adhkar-list { margin:0; padding:0 20px 0 0; }
-    .adhkar-list li { margin:10px 0; line-height:1.9; }
-    .quran-pages { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
-    .quran-page { display:block; padding:16px 8px; text-align:center; border:1px solid var(--gold); border-radius:12px; background:#fffdf6; color:var(--green); font-weight:800; text-decoration:none; }
+    .mfoot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+    .adhkar-list { margin: 0; padding: 0 20px 0 0; }
+    .adhkar-list li { margin: 10px 0; line-height: 1.9; font-size: 13px; }
+    .quran-pages { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .quran-page {
+      display: block;
+      padding: 16px 8px;
+      text-align: center;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      background: #fffdf6;
+      color: var(--green);
+      font-weight: 800;
+      text-decoration: none;
+      font-size: 13px;
+    }
     .box {
       background: var(--pale);
       border: 1px solid #cce8db;
@@ -254,84 +345,250 @@
       transition: .2s;
       z-index: 20;
       font-size: 12px;
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
     .prayer-times { margin: 14px 16px 0; padding: 13px; border: 1.5px solid var(--gold); border-radius: 14px; background: #fffdf6; }
-    .prayer-times-head { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; color:var(--green); font-weight:800; }
-    .prayer-times-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:10px; }
-    .prayer-time { text-align:center; padding:8px 3px; background:#fff; border:1px solid var(--line); border-radius:9px; font-size:11px; }
-    .prayer-time b { display:block; color:var(--green); font-size:12px; }
-    .next-prayer { margin-top:9px; color:var(--mid); font-size:12px; font-weight:700; }
-    .location-note { margin-top:6px; color:var(--mut); font-size:11px; }
-    .certificate-stage { position:fixed; left:-10000px; top:0; width:1100px; height:780px; padding:32px; background:#fffdf6; }
-    .certificate-paper { height:100%; border:12px double #0b4632; outline:3px solid #ebd083; outline-offset:-24px; padding:65px 55px; text-align:center; color:#0b4632; background:radial-gradient(circle at center,#fff 0,#fffdf6 75%); font-family:'Cairo',Arial,sans-serif; }
-    .certificate-paper h2 { font-family:'Amiri',serif; font-size:58px; margin:20px 0; }
-    .certificate-paper .cert-name { font-size:48px; font-weight:800; color:#157553; margin:28px 0; }
-    .certificate-paper .cert-copy { font-size:25px; line-height:2; }
-    .certificate-paper .cert-points { display:inline-block; margin:18px; padding:12px 35px; border:2px solid #ebd083; border-radius:18px; font-size:30px; font-weight:800; }
-    @media(max-width:420px){ .prayer-times-grid{grid-template-columns:repeat(3,1fr)} }
+    .prayer-times-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--green); font-weight: 800; font-size: 14px; }
+    .prayer-times-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+    .prayer-time { text-align: center; padding: 8px 3px; background: #fff; border: 1px solid var(--line); border-radius: 9px; font-size: 11px; }
+    .prayer-time b { display: block; color: var(--green); font-size: 12px; }
+    .next-prayer { margin-top: 9px; color: var(--mid); font-size: 12px; font-weight: 700; }
+    .location-note { margin-top: 6px; color: var(--mut); font-size: 11px; }
+    .alerts-card {
+      margin: 12px 14px 0;
+      padding: 13px;
+      border: 1.5px solid #cce8db;
+      border-radius: 15px;
+      background: #f8fcfa;
+    }
+    .alerts-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: 800;
+      color: var(--green);
+      font-size: 14px;
+    }
+    .alerts-controls {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .alert-toggle-chip {
+      border: 1.5px solid var(--line);
+      background: #fff;
+      color: var(--txt);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font: 700 11px 'Cairo', sans-serif;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .alert-toggle-chip.active {
+      background: var(--pale);
+      border-color: var(--mid);
+      color: var(--green);
+    }
+    .alert-feed {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 175px;
+      overflow: auto;
+    }
+    .alert-item {
+      background: #fff;
+      border: 1px solid #dcebe4;
+      border-right: 4px solid var(--mid);
+      border-radius: 11px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .alert-item b { display: block; color: var(--green); font-size: 12px; }
+    .alert-item small { color: var(--mut); font-size: 10px; display: block; margin-top: 2px; }
+    .alert-dismiss {
+      border: 0;
+      background: transparent;
+      color: var(--mut);
+      font-weight: 800;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+    .alert-dismiss:hover { background: #fee4e2; color: var(--red); }
+    .certificate-stage { position: fixed; left: -10000px; top: 0; width: 1100px; height: 780px; padding: 32px; background: #fffdf6; }
+    .certificate-paper {
+      height: 100%;
+      border: 12px double #0b4632;
+      outline: 3px solid #ebd083;
+      outline-offset: -24px;
+      padding: 65px 55px;
+      text-align: center;
+      color: #0b4632;
+      background: radial-gradient(circle at center, #fff 0, #fffdf6 75%);
+      font-family: 'Cairo', Arial, sans-serif;
+    }
+    .certificate-paper h2 { font-family: 'Amiri', serif; font-size: 58px; margin: 20px 0; }
+    .certificate-paper .cert-name { font-size: 48px; font-weight: 800; color: #157553; margin: 28px 0; }
+    .certificate-paper .cert-copy { font-size: 25px; line-height: 2; }
+    .certificate-paper .cert-points { display: inline-block; margin: 18px; padding: 12px 35px; border: 2px solid #ebd083; border-radius: 18px; font-size: 30px; font-weight: 800; }
+    @media(max-width:420px){ .prayer-times-grid{ grid-template-columns: repeat(3, 1fr); } }
   </style>
 </head>
 <body>
   <div class="shell">
     <header class="hero">
-      <div class="top"><button class="admin-btn" id="adminTop">🔒 لوحة المشرف</button></div>
+      <div class="top">
+        <button type="button" class="admin-btn" id="userLogoutTop" style="display:none">↩ تسجيل خروج</button>
+        <button type="button" class="admin-btn" id="adminTop">🔒 لوحة المشرف</button>
+      </div>
       <h1>المواظبة على الطاعة</h1>
       <span class="sub">متابعة يومية متزامنة عبر Firestore</span>
       <div class="date" id="dateLabel"></div>
     </header>
 
-    <section class="ramadan-countdown" aria-live="polite" style="margin:12px 14px 0;padding:13px;border-radius:15px;text-align:center;background:linear-gradient(135deg,#0b4632,#157553);color:#fff;border:1px solid #ebd083">
-      <div style="font-size:22px">🌙</div>
-      <div style="font-weight:800;font-size:16px">لسه كام يوم على رمضان؟</div>
-      <div id="ramadanDays" style="font-size:25px;font-weight:800;color:#f4d98e;margin:3px 0">جارٍ الحساب...</div>
-      <div id="ramadanDate" style="font-size:11px;color:#fff"></div>
-    </section>
-
-    <section class="prayer-times" aria-live="polite">
-      <div class="prayer-times-head"><span>🕌 مواقيت الصلاة — دمياط، مصر</span><span class="hint">تُحدّث تلقائيًا</span></div>
-      <div id="prayerTimesStatus" class="location-note">جارٍ تحميل مواقيت الصلاة لدمياط...</div>
-      <div class="prayer-times-grid" id="prayerTimesGrid"></div>
-      <div class="next-prayer" id="nextPrayerText"></div>
-    </section>
-
-    <main id="participantView">
-      <div class="label"><span>اسم المشارك</span><span class="hint">مطلوب للتسجيل</span></div>
-      <input class="name" id="nameInput" placeholder="أدخل اسمك هنا" autocomplete="off">
-
-      <div class="label"><span>حدّد ما أتممته اليوم ☑</span><span class="hint">يمكنك التعديل قبل التسجيل</span></div>
-      <div class="grid" id="prayersGrid"></div>
-      <div id="extras"></div>
-
-      <div class="summary">
-        <div><div class="kicker">النقاط اليومية</div><div class="pts" id="livePoints">0 نقطة</div></div>
-        <div><div class="kicker">قيمة المخالفة</div><div class="fine clean" id="liveFine">0 ج</div></div>
-        <div class="break" id="liveBreak"></div>
+    <!-- واجهة تسجيل الدخول وإنشاء الحساب -->
+    <section class="auth-screen" id="authView">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLogin">تسجيل الدخول</button>
+        <button type="button" class="auth-tab" id="tabRegister">إنشاء حساب جديد</button>
       </div>
 
-      <button class="submit" id="submitBtn">
-        تسجيل / تعديل
-        <small>يمكن تعديل تسجيل اليوم بإعادة الحفظ بالاسم نفسه</small>
-      </button>
-
-      <div class="rules">الفجر: ١٥ نقطة أو ٥ جنيه مخالفة | باقي الصلوات: ١٠ نقاط أو ٢ جنيه | القرآن: ٢٥ نقطة أو ٢ جنيه</div>
-
-      <div class="label"><span>🏆 لوحة الصدارة</span><span class="hint">حسب إجمالي النقاط</span></div>
-      <div class="twrap">
-        <table>
-          <thead><tr><th>المركز</th><th>المشارك</th><th>النقاط</th><th>الأيام</th></tr></thead>
-          <tbody id="leaderBody"></tbody>
-        </table>
+      <div id="loginForm">
+        <div class="field">
+          <label for="loginName">الاسم</label>
+          <input class="name" id="loginName" placeholder="أدخل اسمك المسجل" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="loginPass">كلمة المرور</label>
+          <input type="password" class="name" id="loginPass" placeholder="أدخل كلمة المرور" autocomplete="current-password">
+        </div>
+        <button type="button" class="submit" id="doLoginBtn">دخول إلى حسابي</button>
       </div>
-    </main>
 
+      <div id="registerForm" style="display:none">
+        <div class="field">
+          <label for="regName">الاسم بالكامل</label>
+          <input class="name" id="regName" placeholder="اكتب اسمك" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="regPhone">رقم الهاتف</label>
+          <input type="tel" class="name" id="regPhone" placeholder="مثال: 01012345678" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label for="regEmail">البريد الإلكتروني (Gmail)</label>
+          <input type="email" class="name" id="regEmail" placeholder="example@gmail.com" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="regPass">كلمة المرور</label>
+          <input type="password" class="name" id="regPass" placeholder="اختر كلمة مرور (4 أحرف على الأقل)" autocomplete="new-password">
+        </div>
+        <button type="button" class="submit" id="doRegisterBtn">إنشاء الحساب وبدء المتابعة</button>
+      </div>
+    </section>
+
+    <!-- المحتوى الرئيسي للمشارك -->
+    <div id="mainContent" class="app-hidden">
+      <section class="ramadan-countdown" aria-live="polite" style="margin:12px 14px 0;padding:13px;border-radius:15px;text-align:center;background:linear-gradient(135deg,#0b4632,#157553);color:#fff;border:1px solid #ebd083">
+        <div style="font-size:22px">🌙</div>
+        <div style="font-weight:800;font-size:16px">لسه كام يوم على رمضان؟</div>
+        <div id="ramadanDays" style="font-size:25px;font-weight:800;color:#f4d98e;margin:3px 0">جارٍ الحساب...</div>
+        <div id="ramadanDate" style="font-size:11px;color:#fff"></div>
+      </section>
+
+      <section class="prayer-times" aria-live="polite">
+        <div class="prayer-times-head"><span>🕌 مواقيت الصلاة — دمياط، مصر</span><span class="hint">تُحدّث تلقائيًا</span></div>
+        <div id="prayerTimesStatus" class="location-note">جارٍ تحميل مواقيت الصلاة لدمياط...</div>
+        <div class="prayer-times-grid" id="prayerTimesGrid"></div>
+        <div class="next-prayer" id="nextPrayerText"></div>
+      </section>
+
+      <!-- مركز إشعارات التنبيه -->
+      <section class="alerts-card" aria-live="polite">
+        <div class="alerts-head">
+          <span>🔔 إشعارات التنبيه</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn primary" id="enablePushBtn">تفعيل إشعارات الجهاز</button>
+            <button type="button" class="btn" id="clearAlertsBtn">مسح الكل</button>
+          </div>
+        </div>
+        <div id="notifPermissionStatus" class="location-note">تنبيهات داخل التطبيق مفعّلة تلقائيًا؛ يمكنك أيضًا تفعيل إشعارات المتصفح/الجهاز.</div>
+        <div class="alerts-controls">
+          <button type="button" class="alert-toggle-chip active" id="togglePrayerAlerts">🕌 مواقيت الصلاة</button>
+          <button type="button" class="alert-toggle-chip active" id="toggleDailyReminder">📝 تذكير التسجيل اليومي</button>
+          <button type="button" class="alert-toggle-chip active" id="toggleWirdReminder">📖 الأذكار والقرآن</button>
+          <button type="button" class="alert-toggle-chip active" id="toggleSoundChime">🔊 صوت التنبيه</button>
+        </div>
+        <div class="alert-feed" id="alertFeed">
+          <div class="alert-item">
+            <div>
+              <b>مرحبًا بك في مركز التنبيهات</b>
+              <span>ستصلك هنا تنبيهات مواقيت الصلاة، وتذكير تسجيل المتابعة اليومية، والأذكار والورد.</span>
+              <small>الآن</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main id="participantView">
+        <div class="user-banner">
+          <div>
+            <div style="font-size:12px;color:var(--mut)">أهلاً بك</div>
+            <div style="font-size:16px;font-weight:800;color:var(--green)" id="welcomeName"></div>
+            <div class="badges-bar" id="userBadges"></div>
+          </div>
+          <div class="streak-pill" id="streakBadge">🔥 0 يوم متواصل</div>
+        </div>
+
+        <div class="label"><span>حدّد ما أتممته اليوم ☑</span><span class="hint">يمكنك التعديل قبل التسجيل</span></div>
+        <div class="grid" id="prayersGrid"></div>
+        <div id="extras"></div>
+
+        <div class="summary">
+          <div><div class="kicker">النقاط اليومية</div><div class="pts" id="livePoints">0 نقطة</div></div>
+          <div><div class="kicker">قيمة المخالفة</div><div class="fine clean" id="liveFine">0 ج</div></div>
+          <div class="break" id="liveBreak"></div>
+        </div>
+
+        <button type="button" class="submit" id="submitBtn">
+          تسجيل / تعديل
+          <small>يمكن تعديل تسجيل اليوم بإعادة الحفظ</small>
+        </button>
+
+        <div class="rules">الفجر: ١٥ نقطة أو ٥ جنيه مخالفة | باقي الصلوات: ١٠ نقاط أو ٢ جنيه | القرآن: ٢٥ نقطة أو ٢ جنيه</div>
+
+        <div class="label"><span>🏆 لوحة الصدارة</span><span class="hint">حسب إجمالي النقاط</span></div>
+        <div class="twrap">
+          <table>
+            <thead><tr><th>المركز</th><th>المشارك</th><th>النقاط</th><th>الأيام</th></tr></thead>
+            <tbody id="leaderBody"></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+
+    <!-- لوحة المشرف -->
     <section class="admin" id="adminView">
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
         <h2 style="margin:0;color:var(--green);font-size:18px">لوحة المشرف</h2>
-        <div>
-          <button class="btn primary" id="csvBtn">تصدير CSV</button>
-          <button class="btn" id="passBtn">تغيير كلمة السر</button>
-          <button class="btn danger" id="logoutBtn">خروج</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn primary" id="csvBtn">تصدير CSV</button>
+          <button type="button" class="btn" id="passBtn">تغيير كلمة السر</button>
+          <button type="button" class="btn danger" id="logoutBtn">خروج</button>
         </div>
       </div>
       <div class="stats" id="stats"></div>
@@ -342,6 +599,15 @@
           <tbody id="summaryBody"></tbody>
         </table>
       </div>
+
+      <div class="label"><span>بيانات الحسابات المسجلة (للمشرف)</span><span class="hint">الاسم • الرقم • الجيميل • كلمة السر</span></div>
+      <div class="twrap" style="margin-bottom:12px">
+        <table>
+          <thead><tr><th>الاسم</th><th>رقم الهاتف</th><th>الجيميل</th><th>كلمة السر</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+
       <div class="label">السجل التفصيلي</div>
       <input class="filter" id="filterName" placeholder="بحث باسم المشارك...">
       <div class="twrap">
@@ -353,13 +619,14 @@
     </section>
   </div>
 
+  <!-- النوافذ المنبثقة -->
   <div class="modal" id="loginModal">
     <div class="mcard">
       <h3>دخول المشرف</h3>
       <input type="password" class="name" id="passInput" placeholder="كلمة السر">
       <div class="mfoot">
-        <button class="btn" data-close="loginModal">إلغاء</button>
-        <button class="btn primary" id="loginBtn">دخول</button>
+        <button type="button" class="btn" data-close="loginModal">إلغاء</button>
+        <button type="button" class="btn primary" id="loginBtn">دخول</button>
       </div>
     </div>
   </div>
@@ -369,8 +636,8 @@
       <h3>تغيير كلمة السر</h3>
       <input type="password" class="name" id="newPass" placeholder="كلمة السر الجديدة">
       <div class="mfoot">
-        <button class="btn" data-close="changePassModal">إلغاء</button>
-        <button class="btn primary" id="savePassBtn">حفظ</button>
+        <button type="button" class="btn" data-close="changePassModal">إلغاء</button>
+        <button type="button" class="btn primary" id="savePassBtn">حفظ</button>
       </div>
     </div>
   </div>
@@ -379,7 +646,10 @@
     <div class="mcard">
       <h3>تم حفظ المتابعة بنجاح 🌿</h3>
       <div class="box" id="confirmBody"></div>
-      <div class="mfoot"><button class="btn" id="certificateBtn" type="button" style="display:none">🏆 تحميل شهادة 500 نقطة PDF</button><button class="btn primary" data-close="confirmModal">حسنًا</button></div>
+      <div class="mfoot">
+        <button class="btn" id="certificateBtn" type="button" style="display:none">🏆 تحميل شهادة 500 نقطة PDF</button>
+        <button type="button" class="btn primary" data-close="confirmModal">حسنًا</button>
+      </div>
     </div>
   </div>
 
@@ -387,7 +657,7 @@
     <div class="mcard">
       <h3 id="stTitle"></h3>
       <div class="box" id="stBody"></div>
-      <div class="mfoot"><button class="btn primary" data-close="statementModal">إغلاق</button></div>
+      <div class="mfoot"><button type="button" class="btn primary" data-close="statementModal">إغلاق</button></div>
     </div>
   </div>
 
@@ -407,7 +677,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import {
-      getFirestore, collection, doc, setDoc, getDocs, deleteDoc, query, orderBy
+      getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, query, orderBy
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -425,6 +695,9 @@
     const logsCol = collection(db, "muwazaba_logs");
 
     const PASS_KEY = "muwazaba_taaa_admin_pass_v2";
+    const USER_SESSION_KEY = "muwazaba_current_user_v1";
+    const ALERT_PREFS_KEY = "muwazaba_alert_prefs_v1";
+    const ALERT_FIRED_KEY = "muwazaba_alert_fired_v1";
     const PRAYERS = [
       { key: "fajr", label: "صلاة الفجر", icon: "🌅", points: 15, fine: 5 },
       { key: "subh", label: "صلاة الصبح", icon: "🌄", points: 10, fine: 2 },
@@ -435,7 +708,19 @@
     ];
 
     let allLogs = [];
-    let state = { name: "", prayers: {}, quran: false, adhkarMorning: false, adhkarEvening: false, fastMonday: false, fastThursday: false, admin: false };
+    let allUsers = [];
+    let currentUser = null;
+    let state = {
+      name: "",
+      prayers: {},
+      quran: false,
+      adhkarMorning: false,
+      adhkarEvening: false,
+      adhkarAfterPrayer: false,
+      fastMonday: false,
+      fastThursday: false,
+      admin: false
+    };
 
     const $ = id => document.getElementById(id);
     const safe = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -448,19 +733,13 @@
 
     function hijriDateText(date = new Date()) {
       return new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
       }).format(date);
     }
 
     function gregorianDateText(date = new Date()) {
       return new Intl.DateTimeFormat("ar-EG", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
       }).format(date);
     }
 
@@ -472,7 +751,375 @@
       return value ? new Intl.DateTimeFormat("ar-EG", { hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(value)) : "غير متاح";
     }
 
-    // مواقيت الصلاة حسب إحداثيات الجهاز (AlAdhan API)
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    // نظام إشعارات التنبيه (داخلي + إشعارات المتصفح + نغمة صوتية خفيفة)
+    let alertPrefs = {
+      prayer: true,
+      daily: true,
+      wird: true,
+      sound: true
+    };
+    let inAppAlerts = [];
+    let firedAlerts = {};
+
+    function loadAlertState() {
+      try {
+        const savedPrefs = JSON.parse(localStorage.getItem(ALERT_PREFS_KEY) || "null");
+        if (savedPrefs && typeof savedPrefs === "object") {
+          alertPrefs = { ...alertPrefs, ...savedPrefs };
+        }
+      } catch (e) {}
+      try {
+        const savedFired = JSON.parse(localStorage.getItem(ALERT_FIRED_KEY) || "{}");
+        if (savedFired && typeof savedFired === "object") {
+          firedAlerts = savedFired;
+        }
+      } catch (e) {}
+      syncAlertButtons();
+    }
+
+    function saveAlertPrefs() {
+      try { localStorage.setItem(ALERT_PREFS_KEY, JSON.stringify(alertPrefs)); } catch (e) {}
+    }
+
+    function markAlertFired(slotKey) {
+      firedAlerts[slotKey] = Date.now();
+      const cutoff = Date.now() - 2 * 86400000;
+      Object.keys(firedAlerts).forEach(k => {
+        if (firedAlerts[k] < cutoff) delete firedAlerts[k];
+      });
+      try { localStorage.setItem(ALERT_FIRED_KEY, JSON.stringify(firedAlerts)); } catch (e) {}
+    }
+
+    function hasAlertFired(slotKey) {
+      return !!firedAlerts[slotKey];
+    }
+
+    function playGentleChime() {
+      if (!alertPrefs.sound) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [523.25, 659.25].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function renderAlertFeed() {
+      const feed = $("alertFeed");
+      if (!feed) return;
+      if (!inAppAlerts.length) {
+        feed.innerHTML = `<div class="alert-item"><div><b>لا توجد تنبيهات نشطة حاليًا</b><span>سننبّهك تلقائيًا عند دخول أوقات الصلاة أو تذكير التسجيل والأذكار.</span><small>${timeText(new Date())}</small></div></div>`;
+        return;
+      }
+      feed.innerHTML = inAppAlerts.map(item => `
+        <div class="alert-item" data-alert-id="${safe(item.id)}">
+          <div>
+            <b>${safe(item.title)}</b>
+            <span>${safe(item.body)}</span>
+            <small>${safe(item.time)}</small>
+          </div>
+          <button type="button" class="alert-dismiss" title="إخفاء" data-dismiss-alert="${safe(item.id)}">✕</button>
+        </div>
+      `).join("");
+
+      feed.querySelectorAll("[data-dismiss-alert]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.dismissAlert;
+          inAppAlerts = inAppAlerts.filter(a => a.id !== id);
+          renderAlertFeed();
+        };
+      });
+    }
+
+    async function triggerAlertNotification(title, body, slotKey = null) {
+      if (slotKey && hasAlertFired(slotKey)) return;
+      if (slotKey) markAlertFired(slotKey);
+
+      const entry = {
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        title,
+        body,
+        time: timeText(new Date())
+      };
+      inAppAlerts = [entry, ...inAppAlerts].slice(0, 12);
+      renderAlertFeed();
+      toast(`${title}: ${body}`);
+      playGentleChime();
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          if (navigator.serviceWorker?.ready) {
+            const reg = await navigator.serviceWorker.ready;
+            await reg.showNotification(title, {
+              body,
+              icon: "./icon-192.png",
+              badge: "./icon-192.png",
+              tag: slotKey || entry.id
+            });
+            return;
+          }
+        } catch (e) {}
+        try {
+          new Notification(title, { body, icon: "./icon-192.png" });
+        } catch (e) {}
+      }
+    }
+
+    function updateNotifPermissionLabel() {
+      const el = $("notifPermissionStatus");
+      if (!el) return;
+      if (!("Notification" in window)) {
+        el.textContent = "المتصفح لا يدعم إشعارات النظام؛ التنبيهات الداخلية مفعّلة بالكامل.";
+        return;
+      }
+      if (Notification.permission === "granted") {
+        el.textContent = "إشعارات الجهاز والتنبيهات الداخلية مفعّلة بنجاح.";
+      } else if (Notification.permission === "denied") {
+        el.textContent = "إذن إشعارات المتصفح مرفوض حاليًا؛ التنبيهات الداخلية تعمل تلقائيًا.";
+      } else {
+        el.textContent = "التنبيهات الداخلية مفعّلة؛ اضغط «تفعيل إشعارات الجهاز» للسماح بإشعارات النظام.";
+      }
+    }
+
+    function syncAlertButtons() {
+      $("togglePrayerAlerts")?.classList.toggle("active", !!alertPrefs.prayer);
+      $("toggleDailyReminder")?.classList.toggle("active", !!alertPrefs.daily);
+      $("toggleWirdReminder")?.classList.toggle("active", !!alertPrefs.wird);
+      $("toggleSoundChime")?.classList.toggle("active", !!alertPrefs.sound);
+      updateNotifPermissionLabel();
+    }
+
+    function runAutomaticAlertsCheck() {
+      const now = new Date();
+      const dStr = today();
+      const hour = now.getHours();
+
+      if (alertPrefs.prayer && prayerSchedule) {
+        for (const [key, label] of prayerLabels) {
+          const pDate = parsePrayerTime(prayerSchedule[key]);
+          if (!pDate) continue;
+          const diffMins = Math.round((pDate.getTime() - now.getTime()) / 60000);
+
+          if (diffMins <= 0 && diffMins >= -2) {
+            triggerAlertNotification(
+              `🕌 حان الآن وقت ${label}`,
+              `دخل وقت صلاة ${label} حسب توقيت دمياط.`,
+              `prayer_now_${dStr}_${key}`
+            );
+          } else if (diffMins <= 10 && diffMins >= 8) {
+            triggerAlertNotification(
+              `⏳ اقترب وقت ${label}`,
+              `متبقي حوالي 10 دقائق على أذان ${label}.`,
+              `prayer_soon_${dStr}_${key}`
+            );
+          }
+        }
+      }
+
+      if (alertPrefs.daily && currentUser && hour >= 20) {
+        const clean = currentUser.name.trim().toLowerCase();
+        const alreadyLoggedToday = allLogs.some(r => r.date === dStr && (r.name || "").trim().toLowerCase() === clean);
+        if (!alreadyLoggedToday) {
+          triggerAlertNotification(
+            "📝 تذكير بتسجيل المتابعة اليومية",
+            `لم تقم بتسجيل متابعة اليوم بعد يا ${currentUser.name}؛ سجّل صلواتك وأورادك الآن.`,
+            `daily_log_${dStr}_${slugName(currentUser.name)}`
+          );
+        }
+      }
+
+      if (alertPrefs.wird) {
+        if (hour >= 6 && hour < 11 && !state.adhkarMorning) {
+          triggerAlertNotification(
+            "🌅 تذكير بأذكار الصباح",
+            "ابدأ يومك بقراءة أذكار الصباح (+5 نقاط).",
+            `wird_morning_${dStr}`
+          );
+        }
+        if (hour >= 16 && hour <= 22 && (!state.adhkarEvening || !state.quran)) {
+          triggerAlertNotification(
+            "📖 تذكير بالأذكار وورد القرآن",
+            "لا تنسَ ورد القرآن اليومي (+25 نقطة) وأذكار المساء (+5 نقاط).",
+            `wird_evening_${dStr}`
+          );
+        }
+      }
+    }
+
+    // التبديل بين تبويبات الدخول وإنشاء الحساب
+    $("tabLogin").onclick = () => {
+      $("tabLogin").classList.add("active");
+      $("tabRegister").classList.remove("active");
+      $("loginForm").style.display = "block";
+      $("registerForm").style.display = "none";
+    };
+    $("tabRegister").onclick = () => {
+      $("tabRegister").classList.add("active");
+      $("tabLogin").classList.remove("active");
+      $("registerForm").style.display = "block";
+      $("loginForm").style.display = "none";
+    };
+
+    function loadExisting() {
+      const cleanName = state.name.trim().toLowerCase();
+      if (!cleanName) return;
+      const found = allLogs.find(x => x.date === today() && (x.name || "").trim().toLowerCase() === cleanName);
+      if (found) {
+        state.prayers = { ...(found.prayers || {}) };
+        state.quran = !!found.quran;
+        state.adhkarMorning = !!found.adhkarMorning;
+        state.adhkarEvening = !!found.adhkarEvening;
+        state.adhkarAfterPrayer = !!found.adhkarAfterPrayer;
+        state.fastMonday = !!found.fastMonday;
+        state.fastThursday = !!found.fastThursday;
+      } else {
+        state.prayers = {};
+        state.quran = false;
+        state.adhkarMorning = false;
+        state.adhkarEvening = false;
+        state.adhkarAfterPrayer = false;
+        state.fastMonday = false;
+        state.fastThursday = false;
+      }
+    }
+
+    function enterApp(user) {
+      currentUser = user;
+      state.name = user.name;
+      try { localStorage.setItem(USER_SESSION_KEY, JSON.stringify(user)); } catch (e) {}
+      $("authView").style.display = "none";
+      $("mainContent").classList.remove("app-hidden");
+      $("userLogoutTop").style.display = "inline-block";
+      $("welcomeName").textContent = user.name;
+      loadExisting();
+      renderCards();
+      update();
+      updateStreakAndBadges();
+    }
+
+    $("userLogoutTop").onclick = () => {
+      currentUser = null;
+      try { localStorage.removeItem(USER_SESSION_KEY); } catch (e) {}
+      state.admin = false;
+      $("adminView").classList.remove("active");
+      $("mainContent").classList.add("app-hidden");
+      $("authView").style.display = "block";
+      $("userLogoutTop").style.display = "none";
+      toast("تم تسجيل الخروج");
+    };
+
+    $("doRegisterBtn").onclick = async () => {
+      const name = $("regName").value.trim();
+      const phone = $("regPhone").value.trim();
+      const email = $("regEmail").value.trim();
+      const password = $("regPass").value.trim();
+      if (!name || !phone || !email || password.length < 4) {
+        return toast("أكمل جميع البيانات وكلمة المرور (4 أحرف على الأقل)");
+      }
+      const btn = $("doRegisterBtn");
+      btn.disabled = true;
+      btn.textContent = "جارٍ إنشاء الحساب...";
+      try {
+        const userId = slugName(name);
+        const ref = doc(db, "muwazaba_users", userId);
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          return toast("هذا الاسم مسجل بالفعل، سجّل الدخول بدلاً من ذلك");
+        }
+        const userData = { name, phone, email, password, createdAt: new Date().toISOString() };
+        await setDoc(ref, userData);
+        enterApp({ name, phone, email });
+        toast("تم إنشاء حسابك بنجاح!");
+      } catch (err) {
+        console.error(err);
+        toast("تعذّر إنشاء الحساب، تحقق من الاتصال أو قواعد Firestore");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "إنشاء الحساب وبدء المتابعة";
+      }
+    };
+
+    $("doLoginBtn").onclick = async () => {
+      const name = $("loginName").value.trim();
+      const password = $("loginPass").value.trim();
+      if (!name || !password) return toast("أدخل الاسم وكلمة المرور");
+      const btn = $("doLoginBtn");
+      btn.disabled = true;
+      btn.textContent = "جارٍ التحقق...";
+      try {
+        const ref = doc(db, "muwazaba_users", slugName(name));
+        const snap = await getDoc(ref);
+        if (!snap.exists()) return toast("لا يوجد حساب بهذا الاسم");
+        const data = snap.data();
+        if (data.password !== password) return toast("كلمة المرور غير صحيحة");
+        enterApp({ name: data.name, phone: data.phone, email: data.email });
+        toast("أهلاً بعودتك، " + data.name);
+      } catch (err) {
+        console.error(err);
+        toast("تعذّر تسجيل الدخول، تحقق من الاتصال");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "دخول إلى حسابي";
+      }
+    };
+
+    function getStreak(name) {
+      const clean = (name || "").trim().toLowerCase();
+      const dates = [...new Set(allLogs.filter(r => (r.name || "").trim().toLowerCase() === clean).map(r => r.date))].sort().reverse();
+      if (!dates.length) return 0;
+      let streak = 0;
+      let cursor = new Date();
+      cursor.setHours(0, 0, 0, 0);
+      const todayStr = today();
+      if (dates[0] !== todayStr) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      for (let i = 0; i < 365; i++) {
+        const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, "0")}-${String(cursor.getDate()).padStart(2, "0")}`;
+        if (dates.includes(key)) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else break;
+      }
+      return streak;
+    }
+
+    function updateStreakAndBadges() {
+      if (!currentUser) return;
+      const total = getParticipantTotal(currentUser.name);
+      const streak = getStreak(currentUser.name);
+      $("streakBadge").textContent = `🔥 ${streak} يوم متواصل`;
+      const badges = [];
+      if (total >= 100) badges.push("🥉 مثابر (100+)");
+      if (total >= 250) badges.push("🥈 متميز (250+)");
+      if (total >= 500) badges.push("🥇 قدوة (500+)");
+      if (total >= 1000) badges.push("💎 ماسي (1000+)");
+      $("userBadges").innerHTML = badges.length
+        ? badges.map(b => `<span class="badge-chip">${b}</span>`).join("")
+        : `<span class="badge-chip">🌿 بداية موفقة</span>`;
+    }
+
+    // مواقيت الصلاة لدمياط عبر AlAdhan API
     let prayerTimer = null;
     let prayerSchedule = null;
     const prayerLabels = [
@@ -521,26 +1168,21 @@
       hour = hour % 12 || 12;
       return `${String(hour).padStart(2, "0")}:${minute} ${suffix}`;
     }
-    // الموقع الافتراضي: دمياط، مصر — لا يحتاج إلى إذن تحديد الموقع.
     async function loadPrayerTimesForDamietta() {
-      const latitude = 31.4165, longitude = 31.8133;
       try {
-        const response = await fetch(`https://api.aladhan.com/v1/timings?latitude=${latitude}&longitude=${longitude}&method=5`);
+        const response = await fetch(`https://api.aladhan.com/v1/timings?latitude=31.4165&longitude=31.8133&method=5`);
         if (!response.ok) throw new Error("تعذّر جلب المواقيت");
         const data = await response.json();
         if (data.code !== 200 || !data.data?.timings) throw new Error("بيانات المواقيت غير متاحة");
         showPrayerTimes(data.data.timings, "دمياط، مصر");
       } catch (err) {
-        console.error(err);
-        $("prayerTimesStatus").textContent = "تعذّر تحميل مواقيت دمياط الآن. تحقق من الإنترنت ثم أعد فتح الصفحة.";
+        $("prayerTimesStatus").textContent = "تعذّر تحميل مواقيت دمياط الآن.";
       }
     }
 
     function getNextRamadanStart() {
       const now = new Date();
-      const hijri = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
-        year: "numeric", month: "numeric", day: "numeric"
-      });
+      const hijri = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { year: "numeric", month: "numeric", day: "numeric" });
       const parts = date => Object.fromEntries(hijri.formatToParts(date).map(p => [p.type, p.value]));
       const current = parts(now);
       let hijriYear = Number(current.year);
@@ -554,9 +1196,8 @@
     }
     function updateRamadanCountdown() {
       const target = getNextRamadanStart();
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const days = Math.max(0, Math.ceil((target - today) / 86400000));
+      const t = new Date(); t.setHours(0, 0, 0, 0);
+      const days = Math.max(0, Math.ceil((target - t) / 86400000));
       $("ramadanDays").textContent = days === 0 ? "رمضان كريم 🌙" : `${days.toLocaleString("ar-EG")} يوم`;
       $("ramadanDate").textContent = `الموعد المتوقع: ${hijriDateText(target)} (${gregorianDateText(target)}) — قد يختلف حسب رؤية الهلال`;
     }
@@ -566,9 +1207,10 @@
       return allLogs.filter(r => (r.name || "").trim().toLowerCase() === clean)
         .reduce((sum, r) => sum + (Number(r.points) || 0), 0);
     }
+
     async function downloadCertificate(name, total) {
       if (!window.html2canvas || !window.jspdf?.jsPDF) {
-        toast("تعذّر تحميل أدوات إنشاء PDF. تحقق من الإنترنت ثم أعد المحاولة."); return;
+        return toast("تعذّر تحميل أدوات إنشاء PDF.");
       }
       const stage = $("certificateStage");
       stage.innerHTML = `<div class="certificate-paper" dir="rtl">
@@ -586,17 +1228,9 @@
         const canvas = await html2canvas(stage.firstElementChild, { scale: 2, backgroundColor: "#fffdf6", useCORS: true });
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-        const img = canvas.toDataURL("image/png");
-        pdf.addImage(img, "PNG", 0, 0, 297, 210);
+        pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, 297, 210);
         pdf.save(`شهادة-${name.replace(/[\\/:*?"<>|]/g, "-")}-500-نقطة.pdf`);
-      } catch (err) { console.error(err); toast("حدث خطأ أثناء إنشاء الشهادة"); }
-    }
-
-    function toast(msg) {
-      const t = $("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2600);
+      } catch (err) { toast("حدث خطأ أثناء إنشاء الشهادة"); }
     }
 
     function calc(x) {
@@ -609,6 +1243,7 @@
       else fine += 2;
       if (x.adhkarMorning) points += 5;
       if (x.adhkarEvening) points += 5;
+      if (x.adhkarAfterPrayer) points += 5;
       if (x.fastMonday) points += 20;
       if (x.fastThursday) points += 20;
       return { points, fine, miss };
@@ -620,29 +1255,18 @@
         const snap = await getDocs(q);
         allLogs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       } catch (err) {
-        console.error("خطأ في جلب السجلات من Firestore:", err);
-        toast("تعذّر مزامنة السجلات، تحقق من الاتصال أو الصلاحيات");
+        console.error(err);
+        toast("تعذّر مزامنة السجلات");
       }
     }
 
-    function loadExisting() {
-      const cleanName = state.name.trim().toLowerCase();
-      if (!cleanName) return;
-      const found = allLogs.find(x => x.date === today() && (x.name || "").trim().toLowerCase() === cleanName);
-      if (found) {
-        state.prayers = { ...(found.prayers || {}) };
-        state.quran = !!found.quran;
-        state.adhkarMorning = !!found.adhkarMorning;
-        state.adhkarEvening = !!found.adhkarEvening;
-        state.fastMonday = !!found.fastMonday;
-        state.fastThursday = !!found.fastThursday;
-      } else {
-        state.prayers = {};
-        state.quran = false;
-        state.adhkarMorning = false;
-        state.adhkarEvening = false;
-        state.fastMonday = false;
-        state.fastThursday = false;
+    async function fetchUsers() {
+      try {
+        const snap = await getDocs(collection(db, "muwazaba_users"));
+        allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        console.error(err);
+        toast("تعذّر جلب بيانات الحسابات المسجلة");
       }
     }
 
@@ -657,27 +1281,41 @@
     }
 
     const ADHKAR = {
+      adhkarAfterPrayer: {
+        title: "📿 أذكار ما بعد الصلاة المفروضة",
+        items: [
+          "أستغفر الله، أستغفر الله، أستغفر الله.",
+          "اللهم أنت السلام ومنك السلام، تباركت يا ذا الجلال والإكرام.",
+          "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، اللهم لا مانع لما أعطيت، ولا معطي لما منعت، ولا ينفع ذا الجد منك الجد.",
+          "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير، لا حول ولا قوة إلا بالله، لا إله إلا الله ولا نعبد إلا إياه، له النعمة وله الفضل وله الثناء الحسن.",
+          "سبحان الله (33 مرة) — الحمد لله (33 مرة) — الله أكبر (33 مرة).",
+          "وتمام المائة: لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير (مرة واحدة).",
+          "قراءة آية الكرسي (مرة واحدة).",
+          "قراءة سورة الإخلاص، وسورة الفلق، وسورة الناس (مرة بعد كل صلاة، وثلاث مرات بعد الفجر والمغرب).",
+          "بعد صلاة الفجر خاصة: اللهم إني أسألك علماً نافعاً، ورزقاً طيباً، وعملاً متقبلاً."
+        ]
+      },
       adhkarMorning: {
         title: "🌅 أذكار الصباح",
         items: [
-          "آية الكرسي كاملة: اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ (مرة واحدة).",
+          "قراءة آية الكرسي (مرة واحدة).",
           "سورة الإخلاص، وسورة الفلق، وسورة الناس (كل سورة 3 مرات).",
-          "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير (مرة).",
-          "اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور (مرة).",
+          "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",
+          "اللهم بك أصبحنا وبك أمسينا، وبك نحيا وبك نموت، وإليك النشور.",
           "رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا (3 مرات).",
-          "اللهم إني أسألك العفو والعافية في الدنيا والآخرة (مرة).",
+          "اللهم إني أسألك العفو والعافية في الدنيا والآخرة.",
           "سبحان الله وبحمده (100 مرة)."
         ]
       },
       adhkarEvening: {
         title: "🌙 أذكار المساء",
         items: [
-          "آية الكرسي كاملة: اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ (مرة واحدة).",
+          "قراءة آية الكرسي (مرة واحدة).",
           "سورة الإخلاص، وسورة الفلق، وسورة الناس (كل سورة 3 مرات).",
-          "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير (مرة).",
-          "اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير (مرة).",
+          "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",
+          "اللهم بك أمسينا وبك أصبحنا، وبك نحيا وبك نموت، وإليك المصير.",
           "رضيت بالله ربًا، وبالإسلام دينًا، وبمحمد ﷺ نبيًا (3 مرات).",
-          "اللهم إني أسألك العفو والعافية في الدنيا والآخرة (مرة).",
+          "اللهم إني أسألك العفو والعافية في الدنيا والآخرة.",
           "أعوذ بكلمات الله التامات من شر ما خلق (3 مرات)."
         ]
       }
@@ -687,7 +1325,7 @@
       const item = ADHKAR[key];
       $("dailyWirdTitle").textContent = item.title;
       $("dailyWirdBody").innerHTML = `<ol class="adhkar-list">${item.items.map(x => `<li>${safe(x)}</li>`).join("")}</ol><p class="hint">اقرأ الأذكار بتأنٍ وحضور قلب.</p>`;
-      $("dailyWirdActions").innerHTML = `<button class="btn" data-close="dailyWirdModal">إغلاق</button><button class="btn primary" id="completeWirdBtn">أتممت الأذكار (+5 نقاط)</button>`;
+      $("dailyWirdActions").innerHTML = `<button type="button" class="btn" data-close="dailyWirdModal">إغلاق</button><button type="button" class="btn primary" id="completeWirdBtn">أتممت الأذكار (+5 نقاط)</button>`;
       $("completeWirdBtn").onclick = () => {
         state[key] = true;
         $("dailyWirdModal").classList.remove("open");
@@ -699,8 +1337,8 @@
     function openQuranPages() {
       const pages = dailyQuranPages();
       $("dailyWirdTitle").textContent = "📖 ورد القرآن اليومي";
-      $("dailyWirdBody").innerHTML = `<p>ورد اليوم موحّد لجميع المشاركين، ويتغير تلقائيًا كل يوم.</p><p><b>الصفحتان المطلوبتان اليوم: ${pages[0]} و${pages[1]}</b></p><div class="quran-pages">${pages.map(n => `<a class="quran-page" href="https://quran.com/page/${n}" target="_blank" rel="noopener">فتح صفحة ${n} من المصحف ↗</a>`).join("")}</div><p class="hint">افتح الصفحتين فقط، ثم ارجع واضغط «أتممت القراءة» لتسجيل 25 نقطة.</p>`;
-      $("dailyWirdActions").innerHTML = `<button class="btn" data-close="dailyWirdModal">إغلاق</button><button class="btn primary" id="completeQuranBtn">أتممت قراءة الصفحتين (+25 نقطة)</button>`;
+      $("dailyWirdBody").innerHTML = `<p>ورد اليوم موحّد لجميع المشاركين، ويتغير تلقائيًا كل يوم.</p><p><b>الصفحتان المطلوبتان اليوم: ${pages[0]} و${pages[1]}</b></p><div class="quran-pages">${pages.map(n => `<a class="quran-page" href="https://quran.com/page/${n}" target="_blank" rel="noopener">فتح صفحة ${n} من المصحف ↗</a>`).join("")}</div>`;
+      $("dailyWirdActions").innerHTML = `<button type="button" class="btn" data-close="dailyWirdModal">إغلاق</button><button type="button" class="btn primary" id="completeQuranBtn">أتممت قراءة الصفحتين (+25 نقطة)</button>`;
       $("completeQuranBtn").onclick = () => {
         state.quran = true;
         $("dailyWirdModal").classList.remove("open");
@@ -729,25 +1367,22 @@
         </span>
       </button>
       ${[
+        ["adhkarAfterPrayer", "📿 أذكار ما بعد الصلاة", "+5 نقاط", true],
         ["adhkarMorning", "🌅 أذكار الصباح", "+5 نقاط", true],
         ["adhkarEvening", "🌙 أذكار المساء", "+5 نقاط", true],
         ["fastMonday", "🤲 صيام يوم الاثنين", "+20 نقطة", new Date().getDay() === 1],
         ["fastThursday", "🤲 صيام يوم الخميس", "+20 نقطة", new Date().getDay() === 4]
       ].map(([key, label, reward, available]) => `<button type="button" class="wird ${state[key] ? "done" : ""}" data-extra="${key}" ${available ? "" : "disabled"}>
         <span><span class="check">${state[key] ? "✓" : ""}</span> ${label}</span>
-        <span><span class="pill">${state[key] ? "✓ تم" : (key.startsWith("fast") ? (available ? "اختياري" : "متاح في يومه فقط") : "اختياري")}</span><span class="csub">${reward} — بدون مخالفات أو رسوم</span></span>
+        <span><span class="pill">${state[key] ? "✓ تم" : (key.startsWith("fast") ? (available ? "اختياري" : "متاح في يومه فقط") : "اختياري")}</span><span class="csub">${reward} — بدون مخالفات</span></span>
       </button>`).join("")}`;
 
       document.querySelectorAll("[data-extra]").forEach(btn => {
         btn.onclick = () => {
           const key = btn.dataset.extra;
-          if (key === "adhkarMorning" || key === "adhkarEvening") {
-            openDailyWird(key);
-            return;
-          }
+          if (ADHKAR[key]) { openDailyWird(key); return; }
           state[key] = !state[key];
-          renderCards();
-          update();
+          renderCards(); update();
         };
       });
 
@@ -755,8 +1390,7 @@
         btn.onclick = () => {
           const k = btn.dataset.prayer;
           state.prayers[k] = !state.prayers[k];
-          renderCards();
-          update();
+          renderCards(); update();
         };
       });
 
@@ -790,8 +1424,8 @@
     }
 
     async function submit() {
-      const name = $("nameInput").value.trim();
-      if (!name) return toast("اكتب اسم المشارك أولاً");
+      const name = currentUser?.name || state.name.trim();
+      if (!name) return toast("يرجى تسجيل الدخول أولاً");
 
       const btn = $("submitBtn");
       btn.disabled = true;
@@ -813,6 +1447,7 @@
           quran: !!state.quran,
           adhkarMorning: !!state.adhkarMorning,
           adhkarEvening: !!state.adhkarEvening,
+          adhkarAfterPrayer: !!state.adhkarAfterPrayer,
           fastMonday: !!state.fastMonday,
           fastThursday: !!state.fastThursday,
           points: m.points,
@@ -822,6 +1457,7 @@
         await setDoc(doc(db, "muwazaba_logs", docId), rec);
         await fetchLogs();
         leaderboard();
+        updateStreakAndBadges();
         if (state.admin) renderAdmin();
 
         const total = getParticipantTotal(name);
@@ -832,26 +1468,25 @@
           إجمالي نقاطك: <b>${total}</b><br>
           المخالفات: <b>${m.fine} جنيه</b><br>
           وقت التسجيل: <b>${timeText(rec.submittedAt)}</b><br>
-          ${reachedNow ? `<div style="margin-top:12px;padding:12px;border:1px solid #ebd083;border-radius:10px;background:#fffdf6;color:#0b4632;font-weight:800">🎉 ألف مبروك يا ${safe(name)}! وصلت إلى 500 نقطة أو أكثر. تستحق شهادة تقدير! 🏆</div>` : ""}
-          <small>يمكنك تعديل التسجيل اليوم بإدخال الاسم نفسه ثم تغيير الاختيارات والحفظ.</small>
+          ${reachedNow ? `<div style="margin-top:12px;padding:12px;border:1px solid #ebd083;border-radius:10px;background:#fffdf6;color:#0b4632;font-weight:800">🎉 ألف مبروك! وصلت إلى 500 نقطة أو أكثر.</div>` : ""}
         `;
         const certBtn = $("certificateBtn");
         certBtn.style.display = total >= 500 ? "inline-block" : "none";
         certBtn.onclick = () => downloadCertificate(name, total);
-        if (reachedNow) toast("🎉 مبروك! وصلت إلى 500 نقطة واستحققت الشهادة");
         $("confirmModal").classList.add("open");
       } catch (err) {
-        console.error("فشل حفظ المتابعة:", err);
-        toast(`تعذّر حفظ المتابعة: ${err.code || "يرجى المحاولة مرة أخرى"}`);
+        toast(`تعذّر الحفظ: ${err.code || "حاول مرة أخرى"}`);
       } finally {
         btn.disabled = false;
-        btn.querySelector("small").textContent = "يمكن تعديل تسجيل اليوم بإعادة الحفظ بالاسم نفسه";
+        btn.querySelector("small").textContent = "يمكن تعديل تسجيل اليوم بإعادة الحفظ";
       }
     }
 
-    function showAdmin() {
-      $("participantView").style.display = "none";
+    async function showAdmin() {
+      $("mainContent").classList.add("app-hidden");
+      $("authView").style.display = "none";
       $("adminView").classList.add("active");
+      await Promise.all([fetchLogs(), fetchUsers()]);
       renderAdmin();
     }
 
@@ -867,34 +1502,35 @@
 
       $("stats").innerHTML = `
         <div class="stat">المشاركون<br><b>${people.length}</b></div>
-        <div class="stat">السجلات<br><b>${allLogs.length}</b></div>
+        <div class="stat">الحسابات المسجلة<br><b>${allUsers.length}</b></div>
         <div class="stat">النقاط<br><b>${allLogs.reduce((s, r) => s + (Number(r.points) || 0), 0)}</b></div>
         <div class="stat">المخالفات<br><b>${allLogs.reduce((s, r) => s + (Number(r.fine) || 0), 0)} ج</b></div>
       `;
 
-      $("summaryBody").innerHTML = people.length
-        ? people.map(p => `<tr>
-            <td>${safe(p.name)}</td>
-            <td>${p.days}</td>
-            <td>${p.points}</td>
-            <td>${p.fine} ج</td>
-            <td><button type="button" class="btn" data-statement="${encodeURIComponent(p.name)}">كشف</button></td>
+      const q = $("filterName").value.trim().toLowerCase();
+      const filteredUsers = allUsers.filter(u =>
+        !q ||
+        (u.name || "").toLowerCase().includes(q) ||
+        (u.phone || "").toLowerCase().includes(q) ||
+        (u.email || "").toLowerCase().includes(q)
+      );
+
+      $("usersBody").innerHTML = filteredUsers.length
+        ? filteredUsers.map(u => `<tr>
+            <td>${safe(u.name || "—")}</td>
+            <td dir="ltr" style="text-align:right">${safe(u.phone || "—")}</td>
+            <td dir="ltr" style="text-align:right">${safe(u.email || "—")}</td>
+            <td><code>${safe(u.password || "—")}</code></td>
           </tr>`).join("")
+        : `<tr><td colspan="4" style="text-align:center">لا توجد حسابات مسجلة</td></tr>`;
+
+      $("summaryBody").innerHTML = people.length
+        ? people.map(p => `<tr><td>${safe(p.name)}</td><td>${p.days}</td><td>${p.points}</td><td>${p.fine} ج</td><td><button type="button" class="btn" data-statement="${encodeURIComponent(p.name)}">كشف</button></td></tr>`).join("")
         : `<tr><td colspan="5">لا توجد بيانات</td></tr>`;
 
-      const q = $("filterName").value.trim().toLowerCase();
       const filtered = allLogs.filter(r => !q || (r.name || "").toLowerCase().includes(q));
       $("logsBody").innerHTML = filtered.length
-        ? filtered.map(r => `<tr>
-            <td>${safe(r.date)}</td>
-            <td>${timeText(r.submittedAt)}</td>
-            <td>${safe(r.name)}</td>
-            <td>${PRAYERS.filter(p => r.prayers?.[p.key]).length}/${PRAYERS.length}</td>
-            <td>${r.quran ? "قرأ" : "لم يقرأ"}</td>
-            <td>${r.points}</td>
-            <td>${r.fine} ج</td>
-            <td><button type="button" class="btn danger" data-del="${safe(r.id)}">حذف</button></td>
-          </tr>`).join("")
+        ? filtered.map(r => `<tr><td>${safe(r.date)}</td><td>${timeText(r.submittedAt)}</td><td>${safe(r.name)}</td><td>${PRAYERS.filter(p => r.prayers?.[p.key]).length}/${PRAYERS.length}</td><td>${r.quran ? "قرأ" : "لم يقرأ"}</td><td>${r.points}</td><td>${r.fine} ج</td><td><button type="button" class="btn danger" data-del="${safe(r.id)}">حذف</button></td></tr>`).join("")
         : `<tr><td colspan="8">لا توجد سجلات</td></tr>`;
 
       document.querySelectorAll("[data-del]").forEach(b => {
@@ -902,13 +1538,8 @@
           try {
             await deleteDoc(doc(db, "muwazaba_logs", b.dataset.del));
             await fetchLogs();
-            renderAdmin();
-            leaderboard();
-            toast("تم حذف السجل");
-          } catch (err) {
-            console.error("خطأ في الحذف:", err);
-            toast("تعذّر حذف السجل");
-          }
+            renderAdmin(); leaderboard(); toast("تم حذف السجل");
+          } catch (err) { toast("تعذّر حذف السجل"); }
         };
       });
 
@@ -917,68 +1548,47 @@
           const n = decodeURIComponent(b.dataset.statement);
           const rows = allLogs.filter(r => r.name === n);
           $("stTitle").textContent = "كشف حساب: " + n;
-          $("stBody").innerHTML = `
-            عدد الأيام: <b>${rows.length}</b><br>
-            إجمالي النقاط: <b>${rows.reduce((s, r) => s + (Number(r.points) || 0), 0)}</b><br>
-            إجمالي المخالفات: <b>${rows.reduce((s, r) => s + (Number(r.fine) || 0), 0)} جنيه</b>
-          `;
+          $("stBody").innerHTML = `عدد الأيام: <b>${rows.length}</b><br>إجمالي النقاط: <b>${rows.reduce((s, r) => s + (Number(r.points) || 0), 0)}</b><br>إجمالي المخالفات: <b>${rows.reduce((s, r) => s + (Number(r.fine) || 0), 0)} جنيه</b>`;
           $("statementModal").classList.add("open");
         };
       });
     }
 
     $("dateLabel").textContent = "اليوم: " + dateText();
-    $("nameInput").oninput = () => {
-      state.name = $("nameInput").value;
-      loadExisting();
-      renderCards();
-      update();
-    };
     $("submitBtn").onclick = submit;
     $("adminTop").onclick = () => $("loginModal").classList.add("open");
-    $("loginBtn").onclick = () => {
-      const savedPass = localStorage.getItem(PASS_KEY) || "286431";
+    $("loginBtn").onclick = async () => {
+      let savedPass = "286431";
+      try { savedPass = localStorage.getItem(PASS_KEY) || "286431"; } catch (e) {}
       if ($("passInput").value === savedPass) {
         state.admin = true;
         $("loginModal").classList.remove("open");
-        showAdmin();
-      } else {
-        toast("كلمة السر غير صحيحة");
-      }
+        await showAdmin();
+      } else toast("كلمة السر غير صحيحة");
     };
     $("logoutBtn").onclick = () => {
       state.admin = false;
       $("adminView").classList.remove("active");
-      $("participantView").style.display = "block";
+      if (currentUser) $("mainContent").classList.remove("app-hidden");
+      else $("authView").style.display = "block";
     };
     $("passBtn").onclick = () => $("changePassModal").classList.add("open");
     $("savePassBtn").onclick = () => {
       const p = $("newPass").value.trim();
       if (p.length < 4) return toast("اختر كلمة سر من 4 أحرف على الأقل");
-      localStorage.setItem(PASS_KEY, p);
+      try { localStorage.setItem(PASS_KEY, p); } catch (e) {}
       $("changePassModal").classList.remove("open");
-      toast("تم تغيير كلمة السر على هذا الجهاز");
+      toast("تم تغيير كلمة السر");
     };
     $("filterName").oninput = renderAdmin;
     $("csvBtn").onclick = () => {
       const rows = [
         ["التاريخ", "وقت التسجيل", "المشارك", ...PRAYERS.map(p => p.label), "القرآن", "النقاط", "المخالفة"],
-        ...allLogs.map(r => [
-          r.date,
-          timeText(r.submittedAt),
-          r.name,
-          ...PRAYERS.map(p => (r.prayers?.[p.key] ? "نعم" : "لا")),
-          r.quran ? "نعم" : "لا",
-          r.points,
-          r.fine
-        ])
+        ...allLogs.map(r => [r.date, timeText(r.submittedAt), r.name, ...PRAYERS.map(p => (r.prayers?.[p.key] ? "نعم" : "لا")), r.quran ? "نعم" : "لا", r.points, r.fine])
       ];
       const csv = "\ufeff" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
       const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "سجل-المواظبة.csv";
-      a.click();
+      const a = document.createElement("a"); a.href = url; a.download = "سجل-المواظبة.csv"; a.click();
       URL.revokeObjectURL(url);
     };
     document.addEventListener("click", e => {
@@ -986,21 +1596,84 @@
       if (closeBtn) $(closeBtn.dataset.close).classList.remove("open");
     });
 
-    renderCards();
-    update();
+    $("enablePushBtn").onclick = async () => {
+      if (!("Notification" in window)) {
+        return toast("متصفحك لا يدعم إشعارات النظام");
+      }
+      if (Notification.permission === "granted") {
+        updateNotifPermissionLabel();
+        return triggerAlertNotification("🔔 إشعارات الجهاز مفعّلة", "ستصلك التنبيهات في وقتها المحدد.");
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        updateNotifPermissionLabel();
+        if (perm === "granted") {
+          triggerAlertNotification("🔔 تم تفعيل إشعارات الجهاز", "سيتم تنبيهك بمواعيد الصلاة والتذكيرات اليومية.");
+        } else {
+          toast("لم يتم منح إذن إشعارات النظام؛ التنبيهات الداخلية مستمرة.");
+        }
+      } catch (e) {
+        toast("تعذّر طلب إذن الإشعارات");
+      }
+    };
+
+    $("clearAlertsBtn").onclick = () => {
+      inAppAlerts = [];
+      renderAlertFeed();
+      toast("تم مسح التنبيهات المعروضة");
+    };
+
+    $("togglePrayerAlerts").onclick = () => {
+      alertPrefs.prayer = !alertPrefs.prayer;
+      saveAlertPrefs();
+      syncAlertButtons();
+      toast(alertPrefs.prayer ? "تم تفعيل تنبيهات مواقيت الصلاة" : "تم إيقاف تنبيهات مواقيت الصلاة");
+    };
+
+    $("toggleDailyReminder").onclick = () => {
+      alertPrefs.daily = !alertPrefs.daily;
+      saveAlertPrefs();
+      syncAlertButtons();
+      toast(alertPrefs.daily ? "تم تفعيل تذكير التسجيل اليومي" : "تم إيقاف تذكير التسجيل اليومي");
+    };
+
+    $("toggleWirdReminder").onclick = () => {
+      alertPrefs.wird = !alertPrefs.wird;
+      saveAlertPrefs();
+      syncAlertButtons();
+      toast(alertPrefs.wird ? "تم تفعيل تذكير الأذكار والقرآن" : "تم إيقاف تذكير الأذكار والقرآن");
+    };
+
+    $("toggleSoundChime").onclick = () => {
+      alertPrefs.sound = !alertPrefs.sound;
+      saveAlertPrefs();
+      syncAlertButtons();
+      if (alertPrefs.sound) playGentleChime();
+      toast(alertPrefs.sound ? "تم تفعيل صوت التنبيه" : "تم كتم صوت التنبيه");
+    };
+
+    loadAlertState();
     loadPrayerTimesForDamietta();
     updateRamadanCountdown();
     setInterval(updateRamadanCountdown, 60 * 60 * 1000);
+    setInterval(runAutomaticAlertsCheck, 60 * 1000);
     await fetchLogs();
     leaderboard();
+    setTimeout(runAutomaticAlertsCheck, 2500);
+
+    try {
+      const savedUser = localStorage.getItem(USER_SESSION_KEY);
+      if (savedUser) enterApp(JSON.parse(savedUser));
+    } catch (e) {}
   </script>
 
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error:', err));
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
   </script>
 </body>
 </html>
+```
