@@ -284,6 +284,10 @@
       border-radius: 9px;
       cursor: pointer;
       color: var(--txt);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .primary { background: var(--green); color: #fff; border-color: var(--green); }
     .warn { background: #fff8eb; color: #92400e; border-color: #f59e0b; }
@@ -385,6 +389,36 @@
     .prayer-time b { display: block; color: var(--green); font-size: 12px; }
     .next-prayer { margin-top: 9px; color: var(--mid); font-size: 12px; font-weight: 700; }
     .location-note { margin-top: 6px; color: var(--mut); font-size: 11px; }
+    .adhan-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: #f3fbf7;
+      border: 1px solid #cce8db;
+    }
+    .adhan-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green);
+    }
+    .adhan-embed-wrap {
+      margin-top: 8px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #052319;
+    }
+    .adhan-embed-wrap iframe {
+      width: 100%;
+      height: 150px;
+      border: 0;
+      display: block;
+    }
     .alerts-card {
       margin: 12px 14px 0;
       padding: 13px;
@@ -543,6 +577,26 @@
         <div id="prayerTimesStatus" class="location-note">جارٍ تحميل مواقيت الصلاة لدمياط...</div>
         <div class="prayer-times-grid" id="prayerTimesGrid"></div>
         <div class="next-prayer" id="nextPrayerText"></div>
+
+        <div class="adhan-box">
+          <div class="adhan-head">
+            <span>🔊 صوت الأذان عند دخول الوقت</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn primary" id="playAdhanBtn">▶ تشغيل الأذان</button>
+              <button type="button" class="btn" id="stopAdhanBtn">⏹ إيقاف</button>
+              <a class="btn" href="https://youtu.be/5uw8eAapWNU?si=YfTIa1P6-pQ8aups" target="_blank" rel="noopener">يوتيوب ↗</a>
+            </div>
+          </div>
+          <div id="adhanStatusText" class="location-note">جاهز للتشغيل عند دخول وقت الصلاة أو عند الضغط على تشغيل.</div>
+          <div class="adhan-embed-wrap" id="adhanEmbedWrap" style="display:none">
+            <iframe
+              id="adhanFrame"
+              title="مشغل صوت الأذان"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
       </section>
 
       <!-- مركز إشعارات التنبيه -->
@@ -559,7 +613,7 @@
           <button type="button" class="alert-toggle-chip active" id="togglePrayerAlerts">🕌 مواقيت الصلاة</button>
           <button type="button" class="alert-toggle-chip active" id="toggleDailyReminder">📝 تذكير التسجيل اليومي</button>
           <button type="button" class="alert-toggle-chip active" id="toggleWirdReminder">📖 الأذكار والقرآن</button>
-          <button type="button" class="alert-toggle-chip active" id="toggleSoundChime">🔊 صوت التنبيه</button>
+          <button type="button" class="alert-toggle-chip active" id="toggleSoundChime">🔊 صوت الأذان والتنبيه</button>
         </div>
         <div class="alert-feed" id="alertFeed">
           <div class="alert-item">
@@ -740,6 +794,7 @@
     const USER_SESSION_KEY = "muwazaba_current_user_v1";
     const ALERT_PREFS_KEY = "muwazaba_alert_prefs_v1";
     const ALERT_FIRED_KEY = "muwazaba_alert_fired_v1";
+    const ADHAN_VIDEO_ID = "5uw8eAapWNU";
     const PRAYERS = [
       { key: "fajr", label: "صلاة الفجر", icon: "🌅", points: 15, fine: 5 },
       { key: "subh", label: "صلاة الصبح", icon: "🌄", points: 10, fine: 2 },
@@ -802,6 +857,32 @@
       setTimeout(() => t.classList.remove("show"), 2600);
     }
 
+    // تشغيل صوت الأذان من مقطع يوتيوب المحدد
+    function startAdhanAudio(prayerName = "") {
+      if (!alertPrefs.sound) return;
+      const wrap = $("adhanEmbedWrap");
+      const frame = $("adhanFrame");
+      const status = $("adhanStatusText");
+      if (wrap && frame) {
+        wrap.style.display = "block";
+        frame.src = `https://www.youtube.com/embed/${ADHAN_VIDEO_ID}?autoplay=1&rel=0`;
+      }
+      if (status) {
+        status.textContent = prayerName
+          ? `جارٍ تشغيل الأذان لوقت صلاة ${prayerName}...`
+          : "جارٍ تشغيل صوت الأذان...";
+      }
+    }
+
+    function stopAdhanAudio() {
+      const wrap = $("adhanEmbedWrap");
+      const frame = $("adhanFrame");
+      const status = $("adhanStatusText");
+      if (frame) frame.src = "";
+      if (wrap) wrap.style.display = "none";
+      if (status) status.textContent = "تم إيقاف صوت الأذان.";
+    }
+
     // نظام إشعارات التنبيه
     let alertPrefs = { prayer: true, daily: true, wird: true, sound: true };
     let inAppAlerts = [];
@@ -834,29 +915,6 @@
       return !!firedAlerts[slotKey];
     }
 
-    function playGentleChime() {
-      if (!alertPrefs.sound) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        [523.25, 659.25].forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
-          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.14 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + idx * 0.14);
-          osc.stop(now + idx * 0.14 + 0.36);
-        });
-      } catch (e) {}
-    }
-
     function renderAlertFeed() {
       const feed = $("alertFeed");
       if (!feed) return;
@@ -884,7 +942,7 @@
       });
     }
 
-    async function triggerAlertNotification(title, body, slotKey = null) {
+    async function triggerAlertNotification(title, body, slotKey = null, prayerLabelForAdhan = "") {
       if (slotKey && hasAlertFired(slotKey)) return;
       if (slotKey) markAlertFired(slotKey);
 
@@ -897,7 +955,9 @@
       inAppAlerts = [entry, ...inAppAlerts].slice(0, 12);
       renderAlertFeed();
       toast(`${title}: ${body}`);
-      playGentleChime();
+      if (prayerLabelForAdhan && alertPrefs.sound) {
+        startAdhanAudio(prayerLabelForAdhan);
+      }
 
       if ("Notification" in window && Notification.permission === "granted") {
         try {
@@ -955,7 +1015,8 @@
             triggerAlertNotification(
               `🕌 حان الآن وقت ${label}`,
               `دخل وقت صلاة ${label} حسب توقيت دمياط.`,
-              `prayer_now_${dStr}_${key}`
+              `prayer_now_${dStr}_${key}`,
+              label
             );
           } else if (diffMins <= 10 && diffMins >= 8) {
             triggerAlertNotification(
@@ -1780,6 +1841,9 @@
       });
     }
 
+    $("playAdhanBtn").onclick = () => startAdhanAudio();
+    $("stopAdhanBtn").onclick = () => stopAdhanAudio();
+
     $("dateLabel").textContent = "اليوم: " + dateText();
     $("submitBtn").onclick = submit;
     $("adminTop").onclick = () => $("loginModal").classList.add("open");
@@ -1874,8 +1938,8 @@
       alertPrefs.sound = !alertPrefs.sound;
       saveAlertPrefs();
       syncAlertButtons();
-      if (alertPrefs.sound) playGentleChime();
-      toast(alertPrefs.sound ? "تم تفعيل صوت التنبيه" : "تم كتم صوت التنبيه");
+      if (!alertPrefs.sound) stopAdhanAudio();
+      toast(alertPrefs.sound ? "تم تفعيل صوت الأذان والتنبيه" : "تم كتم صوت الأذان والتنبيه");
     };
 
     loadAlertState();
