@@ -1,4 +1,3 @@
-```html
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -287,6 +286,7 @@
       color: var(--txt);
     }
     .primary { background: var(--green); color: #fff; border-color: var(--green); }
+    .warn { background: #fff8eb; color: #92400e; border-color: #f59e0b; }
     .danger { color: var(--red); background: #fff6f5; border-color: #efc4c0; }
     .modal {
       position: fixed;
@@ -301,7 +301,7 @@
     .modal.open { display: flex; }
     .mcard {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       background: #fff;
       border-radius: 18px;
       padding: 18px;
@@ -310,6 +310,34 @@
     }
     .mcard h3 { margin: 0 0 10px; color: var(--green); }
     .mfoot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+    .edit-checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .edit-check-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: #f8fbf9;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .absent-tag {
+      display: inline-block;
+      background: #fee4e2;
+      color: var(--red);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 10px;
+      font-weight: 800;
+      margin-right: 4px;
+    }
     .adhkar-list { margin: 0; padding: 0 20px 0 0; }
     .adhkar-list li { margin: 10px 0; line-height: 1.9; font-size: 13px; }
     .quran-pages { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
@@ -457,7 +485,7 @@
         <button type="button" class="admin-btn" id="adminTop">🔒 لوحة المشرف</button>
       </div>
       <h1>المواظبة على الطاعة</h1>
-      <span class="sub">متابعة يومية متزامنة عبر Firestore</span>
+      <span class="sub">متابعة يومية للطاعات والعبادات</span>
       <div class="date" id="dateLabel"></div>
     </header>
 
@@ -586,6 +614,7 @@
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
         <h2 style="margin:0;color:var(--green);font-size:18px">لوحة المشرف</h2>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn warn" id="calcAbsencesBtn">⚖️ احتساب مخالفات يوم</button>
           <button type="button" class="btn primary" id="csvBtn">تصدير CSV</button>
           <button type="button" class="btn" id="passBtn">تغيير كلمة السر</button>
           <button type="button" class="btn danger" id="logoutBtn">خروج</button>
@@ -638,6 +667,19 @@
       <div class="mfoot">
         <button type="button" class="btn" data-close="changePassModal">إلغاء</button>
         <button type="button" class="btn primary" id="savePassBtn">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="editLogModal">
+    <div class="mcard">
+      <h3 id="editLogTitle">تعديل سجل مشارك</h3>
+      <div class="box" id="editLogMeta" style="margin-bottom:10px"></div>
+      <div class="edit-checks" id="editLogChecks"></div>
+      <div class="box" id="editLogPreview" style="margin-top:10px"></div>
+      <div class="mfoot">
+        <button type="button" class="btn" data-close="editLogModal">إلغاء</button>
+        <button type="button" class="btn primary" id="saveEditLogBtn">حفظ التعديل</button>
       </div>
     </div>
   </div>
@@ -710,6 +752,8 @@
     let allLogs = [];
     let allUsers = [];
     let currentUser = null;
+    let editingLogId = null;
+    let editingDraft = null;
     let state = {
       name: "",
       prayers: {},
@@ -758,28 +802,19 @@
       setTimeout(() => t.classList.remove("show"), 2600);
     }
 
-    // نظام إشعارات التنبيه (داخلي + إشعارات المتصفح + نغمة صوتية خفيفة)
-    let alertPrefs = {
-      prayer: true,
-      daily: true,
-      wird: true,
-      sound: true
-    };
+    // نظام إشعارات التنبيه
+    let alertPrefs = { prayer: true, daily: true, wird: true, sound: true };
     let inAppAlerts = [];
     let firedAlerts = {};
 
     function loadAlertState() {
       try {
         const savedPrefs = JSON.parse(localStorage.getItem(ALERT_PREFS_KEY) || "null");
-        if (savedPrefs && typeof savedPrefs === "object") {
-          alertPrefs = { ...alertPrefs, ...savedPrefs };
-        }
+        if (savedPrefs && typeof savedPrefs === "object") alertPrefs = { ...alertPrefs, ...savedPrefs };
       } catch (e) {}
       try {
         const savedFired = JSON.parse(localStorage.getItem(ALERT_FIRED_KEY) || "{}");
-        if (savedFired && typeof savedFired === "object") {
-          firedAlerts = savedFired;
-        }
+        if (savedFired && typeof savedFired === "object") firedAlerts = savedFired;
       } catch (e) {}
       syncAlertButtons();
     }
@@ -791,9 +826,7 @@
     function markAlertFired(slotKey) {
       firedAlerts[slotKey] = Date.now();
       const cutoff = Date.now() - 2 * 86400000;
-      Object.keys(firedAlerts).forEach(k => {
-        if (firedAlerts[k] < cutoff) delete firedAlerts[k];
-      });
+      Object.keys(firedAlerts).forEach(k => { if (firedAlerts[k] < cutoff) delete firedAlerts[k]; });
       try { localStorage.setItem(ALERT_FIRED_KEY, JSON.stringify(firedAlerts)); } catch (e) {}
     }
 
@@ -890,9 +923,7 @@
       if (!el) return;
       if (!("Notification" in window)) {
         el.textContent = "المتصفح لا يدعم إشعارات النظام؛ التنبيهات الداخلية مفعّلة بالكامل.";
-        return;
-      }
-      if (Notification.permission === "granted") {
+      } else if (Notification.permission === "granted") {
         el.textContent = "إشعارات الجهاز والتنبيهات الداخلية مفعّلة بنجاح.";
       } else if (Notification.permission === "denied") {
         el.textContent = "إذن إشعارات المتصفح مرفوض حاليًا؛ التنبيهات الداخلية تعمل تلقائيًا.";
@@ -950,23 +981,14 @@
 
       if (alertPrefs.wird) {
         if (hour >= 6 && hour < 11 && !state.adhkarMorning) {
-          triggerAlertNotification(
-            "🌅 تذكير بأذكار الصباح",
-            "ابدأ يومك بقراءة أذكار الصباح (+5 نقاط).",
-            `wird_morning_${dStr}`
-          );
+          triggerAlertNotification("🌅 تذكير بأذكار الصباح", "ابدأ يومك بقراءة أذكار الصباح (+5 نقاط).", `wird_morning_${dStr}`);
         }
         if (hour >= 16 && hour <= 22 && (!state.adhkarEvening || !state.quran)) {
-          triggerAlertNotification(
-            "📖 تذكير بالأذكار وورد القرآن",
-            "لا تنسَ ورد القرآن اليومي (+25 نقطة) وأذكار المساء (+5 نقاط).",
-            `wird_evening_${dStr}`
-          );
+          triggerAlertNotification("📖 تذكير بالأذكار وورد القرآن", "لا تنسَ ورد القرآن اليومي (+25 نقطة) وأذكار المساء (+5 نقاط).", `wird_evening_${dStr}`);
         }
       }
     }
 
-    // التبديل بين تبويبات الدخول وإنشاء الحساب
     $("tabLogin").onclick = () => {
       $("tabLogin").classList.add("active");
       $("tabRegister").classList.remove("active");
@@ -1085,7 +1107,11 @@
 
     function getStreak(name) {
       const clean = (name || "").trim().toLowerCase();
-      const dates = [...new Set(allLogs.filter(r => (r.name || "").trim().toLowerCase() === clean).map(r => r.date))].sort().reverse();
+      const dates = [...new Set(
+        allLogs
+          .filter(r => !r.absentPenalty && (r.name || "").trim().toLowerCase() === clean)
+          .map(r => r.date)
+      )].sort().reverse();
       if (!dates.length) return 0;
       let streak = 0;
       let cursor = new Date();
@@ -1137,7 +1163,7 @@
         const value = String(timings[key] || "").split(" ")[0];
         return `<div class="prayer-time"><b>${label}</b>${safe(to12Hour(value))}</div>`;
       }).join("");
-      $("prayerTimesStatus").textContent = `تم تحميل مواقيت الصلاة لمدينة ${placeText}`;
+      $("prayerTimesStatus").textContent = `مواقيت الصلاة لـ ${placeText}`;
       updateNextPrayer();
       if (prayerTimer) clearInterval(prayerTimer);
       prayerTimer = setInterval(updateNextPrayer, 30000);
@@ -1277,7 +1303,7 @@
       const dayIndex = Math.floor((todayLocal - start) / 86400000);
       const cycleDay = ((dayIndex % 302) + 302) % 302;
       const first = cycleDay * 2 + 1;
-      return [first, first + 1];
+      return [first, Math.min(first + 1, 604)];
     }
 
     const ADHKAR = {
@@ -1443,6 +1469,7 @@
           date: d,
           submittedAt: existing?.submittedAt || new Date().toISOString(),
           updatedAt: new Date().toISOString(),
+          absentPenalty: false,
           prayers: { ...state.prayers },
           quran: !!state.quran,
           adhkarMorning: !!state.adhkarMorning,
@@ -1481,6 +1508,186 @@
         btn.querySelector("small").textContent = "يمكن تعديل تسجيل اليوم بإعادة الحفظ";
       }
     }
+
+    // تعديل سجل من لوحة المشرف
+    function openEditLogModal(logId) {
+      const rec = allLogs.find(r => r.id === logId);
+      if (!rec) return toast("السجل غير موجود");
+      editingLogId = rec.id;
+      editingDraft = {
+        ...rec,
+        prayers: { ...(rec.prayers || {}) },
+        quran: !!rec.quran,
+        adhkarMorning: !!rec.adhkarMorning,
+        adhkarEvening: !!rec.adhkarEvening,
+        adhkarAfterPrayer: !!rec.adhkarAfterPrayer,
+        fastMonday: !!rec.fastMonday,
+        fastThursday: !!rec.fastThursday
+      };
+
+      $("editLogTitle").textContent = `تعديل سجل: ${rec.name}`;
+      $("editLogMeta").innerHTML = `التاريخ: <b>${safe(rec.date)}</b> — وقت التسجيل: <b>${timeText(rec.submittedAt)}</b>`;
+
+      const extraFields = [
+        ["quran", "📖 ورد القرآن (+25 / -2 ج)"],
+        ["adhkarAfterPrayer", "📿 أذكار بعد الصلاة (+5)"],
+        ["adhkarMorning", "🌅 أذكار الصباح (+5)"],
+        ["adhkarEvening", "🌙 أذكار المساء (+5)"],
+        ["fastMonday", "🤲 صيام الاثنين (+20)"],
+        ["fastThursday", "🤲 صيام الخميس (+20)"]
+      ];
+
+      $("editLogChecks").innerHTML = [
+        ...PRAYERS.map(p => `<label class="edit-check-item"><input type="checkbox" data-edit-prayer="${p.key}" ${editingDraft.prayers[p.key] ? "checked" : ""}> ${p.label}</label>`),
+        ...extraFields.map(([k, lbl]) => `<label class="edit-check-item"><input type="checkbox" data-edit-extra="${k}" ${editingDraft[k] ? "checked" : ""}> ${lbl}</label>`)
+      ].join("");
+
+      const refreshPreview = () => {
+        const c = calc(editingDraft);
+        $("editLogPreview").innerHTML = `النقاط بعد التعديل: <b>${c.points} نقطة</b> — المخالفة: <b>${c.fine} جنيه</b>`;
+      };
+      refreshPreview();
+
+      $("editLogChecks").querySelectorAll("[data-edit-prayer]").forEach(cb => {
+        cb.onchange = () => {
+          editingDraft.prayers[cb.dataset.editPrayer] = cb.checked;
+          refreshPreview();
+        };
+      });
+      $("editLogChecks").querySelectorAll("[data-edit-extra]").forEach(cb => {
+        cb.onchange = () => {
+          editingDraft[cb.dataset.editExtra] = cb.checked;
+          refreshPreview();
+        };
+      });
+
+      $("editLogModal").classList.add("open");
+    }
+
+    $("saveEditLogBtn").onclick = async () => {
+      if (!editingLogId || !editingDraft) return;
+      const btn = $("saveEditLogBtn");
+      btn.disabled = true;
+      btn.textContent = "جارٍ الحفظ...";
+      try {
+        const c = calc(editingDraft);
+        const anyDone = Object.values(editingDraft.prayers).some(Boolean) ||
+          editingDraft.quran || editingDraft.adhkarMorning || editingDraft.adhkarEvening ||
+          editingDraft.adhkarAfterPrayer || editingDraft.fastMonday || editingDraft.fastThursday;
+
+        const updatedRecord = {
+          ...editingDraft,
+          points: c.points,
+          fine: c.fine,
+          absentPenalty: anyDone ? false : !!editingDraft.absentPenalty,
+          updatedAt: new Date().toISOString()
+        };
+        delete updatedRecord.id;
+
+        await setDoc(doc(db, "muwazaba_logs", editingLogId), updatedRecord);
+        await fetchLogs();
+        renderAdmin();
+        leaderboard();
+        if (currentUser && currentUser.name.trim().toLowerCase() === (editingDraft.name || "").trim().toLowerCase()) {
+          loadExisting();
+          renderCards();
+          update();
+          updateStreakAndBadges();
+        }
+        $("editLogModal").classList.remove("open");
+        toast("تم تعديل السجل بنجاح");
+      } catch (err) {
+        console.error(err);
+        toast("تعذّر حفظ التعديل");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ التعديل";
+      }
+    };
+
+    // احتساب المخالفات لمن لم يسجل في يوم محدد
+    async function calculateAbsencesForDate(targetDate) {
+      if (!targetDate) return toast("اختر تاريخًا صحيحًا");
+      const btn = $("calcAbsencesBtn");
+      btn.disabled = true;
+      try {
+        await Promise.all([fetchLogs(), fetchUsers()]);
+        const candidateNames = new Map();
+        allUsers.forEach(u => {
+          if (u.name && u.name.trim()) {
+            candidateNames.set(u.name.trim().toLowerCase(), u.name.trim());
+          }
+        });
+        allLogs.forEach(r => {
+          if (r.name && r.name.trim()) {
+            const k = r.name.trim().toLowerCase();
+            if (!candidateNames.has(k)) candidateNames.set(k, r.name.trim());
+          }
+        });
+
+        if (!candidateNames.size) {
+          return toast("لا يوجد مشاركون مسجلون لاحتساب المخالفات لهم");
+        }
+
+        let createdCount = 0;
+        for (const [cleanKey, displayName] of candidateNames.entries()) {
+          const alreadyHasLog = allLogs.some(
+            r => r.date === targetDate && (r.name || "").trim().toLowerCase() === cleanKey
+          );
+          if (alreadyHasLog) continue;
+
+          const emptyDraft = {
+            prayers: {},
+            quran: false,
+            adhkarMorning: false,
+            adhkarEvening: false,
+            adhkarAfterPrayer: false,
+            fastMonday: false,
+            fastThursday: false
+          };
+          const c = calc(emptyDraft);
+          const docId = `${targetDate}__${slugName(displayName)}`;
+          await setDoc(doc(db, "muwazaba_logs", docId), {
+            name: displayName,
+            date: targetDate,
+            submittedAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            absentPenalty: true,
+            prayers: emptyDraft.prayers,
+            quran: false,
+            adhkarMorning: false,
+            adhkarEvening: false,
+            adhkarAfterPrayer: false,
+            fastMonday: false,
+            fastThursday: false,
+            points: c.points,
+            fine: c.fine
+          });
+          createdCount++;
+        }
+
+        await fetchLogs();
+        renderAdmin();
+        leaderboard();
+        updateStreakAndBadges();
+
+        if (createdCount === 0) {
+          toast(`جميع المشاركين لديهم سجل بالفعل في يوم ${targetDate}`);
+        } else {
+          toast(`تم احتساب مخالفات الغياب لـ ${createdCount} مشارك في يوم ${targetDate}`);
+        }
+      } catch (err) {
+        console.error(err);
+        toast("حدث خطأ أثناء احتساب مخالفات اليوم");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    $("calcAbsencesBtn").onclick = () => {
+      const chosen = prompt("أدخل التاريخ المطلوب احتساب مخالفات عدم التسجيل له (YYYY-MM-DD):", today());
+      if (chosen !== null) calculateAbsencesForDate(chosen.trim());
+    };
 
     async function showAdmin() {
       $("mainContent").classList.add("app-hidden");
@@ -1530,15 +1737,34 @@
 
       const filtered = allLogs.filter(r => !q || (r.name || "").toLowerCase().includes(q));
       $("logsBody").innerHTML = filtered.length
-        ? filtered.map(r => `<tr><td>${safe(r.date)}</td><td>${timeText(r.submittedAt)}</td><td>${safe(r.name)}</td><td>${PRAYERS.filter(p => r.prayers?.[p.key]).length}/${PRAYERS.length}</td><td>${r.quran ? "قرأ" : "لم يقرأ"}</td><td>${r.points}</td><td>${r.fine} ج</td><td><button type="button" class="btn danger" data-del="${safe(r.id)}">حذف</button></td></tr>`).join("")
+        ? filtered.map(r => `<tr>
+            <td>${safe(r.date)}${r.absentPenalty ? `<span class="absent-tag">لم يسجل</span>` : ""}</td>
+            <td>${timeText(r.submittedAt)}</td>
+            <td>${safe(r.name)}</td>
+            <td>${PRAYERS.filter(p => r.prayers?.[p.key]).length}/${PRAYERS.length}</td>
+            <td>${r.quran ? "قرأ" : "لم يقرأ"}</td>
+            <td>${r.points}</td>
+            <td>${r.fine} ج</td>
+            <td style="display:flex;gap:4px">
+              <button type="button" class="btn warn" data-edit="${safe(r.id)}">تعديل</button>
+              <button type="button" class="btn danger" data-del="${safe(r.id)}">حذف</button>
+            </td>
+          </tr>`).join("")
         : `<tr><td colspan="8">لا توجد سجلات</td></tr>`;
+
+      document.querySelectorAll("[data-edit]").forEach(b => {
+        b.onclick = () => openEditLogModal(b.dataset.edit);
+      });
 
       document.querySelectorAll("[data-del]").forEach(b => {
         b.onclick = async () => {
           try {
             await deleteDoc(doc(db, "muwazaba_logs", b.dataset.del));
             await fetchLogs();
-            renderAdmin(); leaderboard(); toast("تم حذف السجل");
+            renderAdmin();
+            leaderboard();
+            updateStreakAndBadges();
+            toast("تم حذف السجل");
           } catch (err) { toast("تعذّر حذف السجل"); }
         };
       });
@@ -1583,8 +1809,8 @@
     $("filterName").oninput = renderAdmin;
     $("csvBtn").onclick = () => {
       const rows = [
-        ["التاريخ", "وقت التسجيل", "المشارك", ...PRAYERS.map(p => p.label), "القرآن", "النقاط", "المخالفة"],
-        ...allLogs.map(r => [r.date, timeText(r.submittedAt), r.name, ...PRAYERS.map(p => (r.prayers?.[p.key] ? "نعم" : "لا")), r.quran ? "نعم" : "لا", r.points, r.fine])
+        ["التاريخ", "وقت التسجيل", "المشارك", "لم يسجل", ...PRAYERS.map(p => p.label), "القرآن", "النقاط", "المخالفة"],
+        ...allLogs.map(r => [r.date, timeText(r.submittedAt), r.name, r.absentPenalty ? "نعم" : "لا", ...PRAYERS.map(p => (r.prayers?.[p.key] ? "نعم" : "لا")), r.quran ? "نعم" : "لا", r.points, r.fine])
       ];
       const csv = "\ufeff" + rows.map(r => r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
       const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -1676,4 +1902,3 @@
   </script>
 </body>
 </html>
-```
